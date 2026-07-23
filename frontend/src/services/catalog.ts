@@ -14,4 +14,13 @@ export const catalogApi = {
   getProduto: (slug: string) => apiFetch<Product>(`/api/produtos/${slug}`),
 
   getCategorias: () => apiFetch<Category[]>("/api/categorias"),
+
+  getDisponibilidade: (varianteId: number) =>
+    apiFetch<VariantAvailability>(`/api/variantes/${varianteId}/disponibilidade`),
 };
+
+export interface VariantAvailability {
+  variante_id: number;
+  disponivel: number;
+  por_origem: Record<string, number>;
+}

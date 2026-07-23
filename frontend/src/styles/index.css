@@ -698,6 +698,38 @@ h3 {
   flex-shrink: 0;
 }
 
+/* ---------- disponibilidade ---------- */
+
+.stock-row {
+  margin-bottom: 1.25rem;
+}
+
+.stock-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-full);
+  font-size: 0.78rem;
+  font-family: var(--font-heading);
+}
+
+.stock-ok {
+  background: rgba(111, 206, 143, 0.14);
+  border: 1px solid rgba(111, 206, 143, 0.45);
+  color: var(--color-success);
+}
+
+.stock-low {
+  background: rgba(233, 195, 91, 0.14);
+  border: 1px solid rgba(233, 195, 91, 0.45);
+  color: var(--color-warning);
+}
+
+.stock-out {
+  background: rgba(228, 114, 111, 0.14);
+  border: 1px solid rgba(228, 114, 111, 0.45);
+  color: var(--color-error);
+}
+
 .ok {
   color: var(--color-success);
 }

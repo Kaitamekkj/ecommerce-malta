@@ -9,6 +9,7 @@ from app.models.catalog import (
 )
 from app.models.customer import Address, CashbackEntry, Coupon, Favorite, TipoCupom
 from app.models.refresh_token import RefreshToken
+from app.models.stock import OrigemEstoque, StockItem, StockMovement, TipoMovimento
 from app.models.user import User, UserTipo
 
 __all__ = [
@@ -27,4 +28,8 @@ __all__ = [
     "Coupon",
     "TipoCupom",
     "CashbackEntry",
+    "StockItem",
+    "StockMovement",
+    "OrigemEstoque",
+    "TipoMovimento",
 ]

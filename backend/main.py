@@ -5,6 +5,7 @@ from app.api.auth import router as auth_router
 from app.api.catalog import router as catalog_router
 from app.api.customer import router as customer_router
 from app.api.health import router as health_router
+from app.api.stock import availability_router, router as stock_router
 from app.core.config import settings
 
 app = FastAPI(
@@ -24,3 +25,5 @@ app.include_router(health_router, prefix="/api")
 app.include_router(auth_router, prefix="/api")
 app.include_router(catalog_router, prefix="/api")
 app.include_router(customer_router, prefix="/api")
+app.include_router(stock_router, prefix="/api")
+app.include_router(availability_router, prefix="/api")

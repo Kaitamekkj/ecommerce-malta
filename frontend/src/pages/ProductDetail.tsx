@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import FavoriteButton from "../components/FavoriteButton";
 import Header from "../components/Header";
+import StockBadge from "../components/StockBadge";
 import { catalogApi } from "../services/catalog";
 import { formatBRL } from "../utils/money";
 import type { Product, Variant } from "../types/catalog";
@@ -16,6 +17,7 @@ export default function ProductDetail() {
   const [product, setProduct] = useState<Product | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [selected, setSelected] = useState<Variant | null>(null);
+  const [disponivel, setDisponivel] = useState<number | null>(null);
 
   useEffect(() => {
     if (!slug) return;
@@ -27,6 +29,15 @@ export default function ProductDetail() {
       })
       .catch(() => setNotFound(true));
   }, [slug]);
+
+  useEffect(() => {
+    if (!selected) return;
+    setDisponivel(null);
+    catalogApi
+      .getDisponibilidade(selected.id)
+      .then((d) => setDisponivel(d.disponivel))
+      .catch(() => setDisponivel(null));
+  }, [selected]);
 
   if (notFound) {
     return (
@@ -107,8 +118,20 @@ export default function ProductDetail() {
               </div>
             )}
 
-            <button className="btn-primary btn-block" disabled title="Disponível na fase Carrinho (M6)">
-              Adicionar ao carrinho
+            <div className="stock-row">
+              <StockBadge disponivel={disponivel} />
+            </div>
+
+            <button
+              className="btn-primary btn-block"
+              disabled
+              title={
+                disponivel === 0
+                  ? "Produto esgotado"
+                  : "Disponível na fase Carrinho (M6)"
+              }
+            >
+              {disponivel === 0 ? "Esgotado" : "Adicionar ao carrinho"}
             </button>
             <p className="sku-note">SKU: {selected?.sku}</p>
           </div>
