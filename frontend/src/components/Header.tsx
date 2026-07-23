@@ -14,6 +14,11 @@ export default function Header() {
         <span className="header-title">Malta</span>
       </Link>
       <nav className="header-nav">
+        {(user?.tipo === "admin" || user?.tipo === "funcionario") && (
+          <Link to="/admin" className="admin-nav-link">
+            Painel
+          </Link>
+        )}
         <Link to="/carrinho" className="cart-link">
           Carrinho
           {totalItens > 0 && <span className="cart-count">{totalItens}</span>}

@@ -25,6 +25,8 @@ from app.schemas.catalog import (
     VariantIn,
     VariantOut,
 )
+from app.schemas.dashboard import DashboardOut
+from app.services.dashboard_service import DashboardService
 from app.services.product_service import CatalogError, ProductService
 
 router = APIRouter(tags=["catalogo"])
@@ -86,6 +88,43 @@ def list_marcas(db: Session = Depends(get_db)):
 
 
 # ---------- administração (admin/funcionário) ----------
+
+@router.get("/admin/dashboard", response_model=DashboardOut, dependencies=[staff_only])
+def dashboard(db: Session = Depends(get_db)):
+    return DashboardService(db).resumo()
+
+
+@router.get("/admin/produtos", response_model=ProductListResponse, dependencies=[staff_only])
+def list_produtos_admin(
+    q: str | None = None,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
+    service = ProductService(db)
+    products, total = service.products.search(
+        q=q,
+        categoria_slug=None,
+        marca_slug=None,
+        somente_ativos=False,
+        page=page,
+        page_size=page_size,
+    )
+    return ProductListResponse(
+        items=[service.to_list_item(p) for p in products],
+        total=total,
+        page=page,
+        page_size=page_size,
+    )
+
+
+@router.get("/admin/produtos/{product_id}", response_model=ProductOut, dependencies=[staff_only])
+def get_produto_admin(product_id: int, db: Session = Depends(get_db)):
+    product = ProductService(db).products.get_full(product_id)
+    if not product:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Produto não encontrado")
+    return product
+
 
 @router.post(
     "/admin/produtos",

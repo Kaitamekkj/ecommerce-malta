@@ -69,6 +69,14 @@ export interface OrderListItem {
   created_at: string;
 }
 
+export interface OrderAdminItem {
+  id: number;
+  status: OrderStatus;
+  metodo_pagamento: MetodoPagamento;
+  total_centavos: number;
+  created_at: string;
+}
+
 export interface CardData {
   numero: string;
   nome: string;
