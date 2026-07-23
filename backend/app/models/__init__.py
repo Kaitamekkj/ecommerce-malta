@@ -7,6 +7,7 @@ from app.models.catalog import (
     Supplier,
     TipoProduto,
 )
+from app.models.customer import Address, CashbackEntry, Coupon, Favorite, TipoCupom
 from app.models.refresh_token import RefreshToken
 from app.models.user import User, UserTipo
 
@@ -21,4 +22,9 @@ __all__ = [
     "ProductVariant",
     "ProductImage",
     "TipoProduto",
+    "Address",
+    "Favorite",
+    "Coupon",
+    "TipoCupom",
+    "CashbackEntry",
 ]

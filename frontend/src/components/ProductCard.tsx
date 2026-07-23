@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import FavoriteButton from "./FavoriteButton";
 import { formatBRL } from "../utils/money";
 import type { ProductListItem } from "../types/catalog";
 
@@ -12,6 +13,7 @@ export default function ProductCard({ product }: { product: ProductListItem }) {
           <span className="product-card-placeholder">Malta</span>
         )}
         {product.em_promocao && <span className="promo-badge">Promoção</span>}
+        <FavoriteButton produtoId={product.id} />
       </div>
       <div className="product-card-body">
         {product.marca && <span className="product-card-brand">{product.marca.nome}</span>}

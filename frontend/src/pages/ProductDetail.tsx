@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import FavoriteButton from "../components/FavoriteButton";
 import Header from "../components/Header";
 import { catalogApi } from "../services/catalog";
 import { formatBRL } from "../utils/money";
@@ -71,7 +72,10 @@ export default function ProductDetail() {
             <span className="product-card-brand">
               {product.marca?.nome ?? product.categoria.nome}
             </span>
-            <h1>{product.nome}</h1>
+            <div className="title-row">
+              <h1>{product.nome}</h1>
+              <FavoriteButton produtoId={product.id} />
+            </div>
             {product.descricao && <p className="product-desc">{product.descricao}</p>}
 
             {variantesAtivas.length > 1 && (
