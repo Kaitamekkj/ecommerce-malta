@@ -4,6 +4,7 @@ import { useAuth } from "../contexts/AuthContext";
 import CashbackTab from "./conta/CashbackTab";
 import EnderecosTab from "./conta/EnderecosTab";
 import FavoritosTab from "./conta/FavoritosTab";
+import PedidosTab from "./conta/PedidosTab";
 import PerfilTab from "./conta/PerfilTab";
 
 const TIPO_LABEL: Record<string, string> = {
@@ -14,6 +15,7 @@ const TIPO_LABEL: Record<string, string> = {
 
 const TABS = [
   { id: "perfil", label: "Perfil" },
+  { id: "pedidos", label: "Pedidos" },
   { id: "enderecos", label: "Endereços" },
   { id: "favoritos", label: "Favoritos" },
   { id: "cashback", label: "Cashback" },
@@ -49,6 +51,7 @@ export default function Dashboard() {
         </div>
 
         {tab === "perfil" && <PerfilTab />}
+        {tab === "pedidos" && <PedidosTab />}
         {tab === "enderecos" && <EnderecosTab />}
         {tab === "favoritos" && <FavoritosTab />}
         {tab === "cashback" && <CashbackTab />}

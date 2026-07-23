@@ -145,6 +145,52 @@ class StockService:
         total, _ = self.disponibilidade(variante_id)
         return total
 
+    # ---------- operações por variante (usadas no checkout) ----------
+    # distribuem a quantidade entre as origens, físico antes de dropship
+
+    def _itens_por_prioridade(self, variante_id: int) -> list[StockItem]:
+        itens = self.list_by_variant(variante_id)
+        ordem = {o: i for i, o in enumerate(_PRIORIDADE)}
+        return sorted(itens, key=lambda it: ordem.get(it.origem, len(_PRIORIDADE)))
+
+    def reservar_variante(self, variante_id: int, quantidade: int, autor_id: int | None) -> None:
+        itens = self._itens_por_prioridade(variante_id)
+        if sum(i.disponivel for i in itens) < quantidade:
+            raise StockError("Estoque insuficiente para reservar")
+        restante = quantidade
+        for item in itens:
+            if restante <= 0:
+                break
+            usar = min(item.disponivel, restante)
+            if usar > 0:
+                self.reservar(item.id, usar, "Reserva de pedido", autor_id)
+                restante -= usar
+
+    def liberar_variante(self, variante_id: int, quantidade: int, autor_id: int | None) -> None:
+        restante = quantidade
+        for item in self._itens_por_prioridade(variante_id):
+            if restante <= 0:
+                break
+            usar = min(item.reservado, restante)
+            if usar > 0:
+                self.liberar(item.id, usar, "Liberação de reserva", autor_id)
+                restante -= usar
+
+    def consumir_variante(self, variante_id: int, quantidade: int, autor_id: int | None) -> None:
+        """Baixa definitiva do que estava reservado: reduz reservado e quantidade juntos."""
+        restante = quantidade
+        for item in self._itens_por_prioridade(variante_id):
+            if restante <= 0:
+                break
+            usar = min(item.reservado, restante)
+            if usar > 0:
+                item.reservado -= usar
+                item.quantidade -= usar
+                self._record(
+                    item, TipoMovimento.SAIDA, -usar, item.quantidade, "Baixa por pagamento", autor_id
+                )
+                restante -= usar
+
     def _record(self, item, tipo, quantidade, resultante, motivo, autor_id) -> StockMovement:
         mov = StockMovement(
             item_id=item.id,

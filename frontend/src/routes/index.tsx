@@ -2,8 +2,10 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import Cart from "../pages/Cart";
 import Catalog from "../pages/Catalog";
+import Checkout from "../pages/Checkout";
 import Dashboard from "../pages/Dashboard";
 import Login from "../pages/Login";
+import OrderDetail from "../pages/OrderDetail";
 import ProductDetail from "../pages/ProductDetail";
 import Register from "../pages/Register";
 import type { ReactNode } from "react";
@@ -33,6 +35,22 @@ export default function AppRoutes() {
           element={
             <Protected>
               <Cart />
+            </Protected>
+          }
+        />
+        <Route
+          path="/checkout"
+          element={
+            <Protected>
+              <Checkout />
+            </Protected>
+          }
+        />
+        <Route
+          path="/pedido/:id"
+          element={
+            <Protected>
+              <OrderDetail />
             </Protected>
           }
         />

@@ -9,6 +9,14 @@ from app.models.catalog import (
     TipoProduto,
 )
 from app.models.customer import Address, CashbackEntry, Coupon, Favorite, TipoCupom
+from app.models.order import (
+    MetodoPagamento,
+    Order,
+    OrderItem,
+    OrderStatus,
+    Payment,
+    PaymentStatus,
+)
 from app.models.refresh_token import RefreshToken
 from app.models.stock import OrigemEstoque, StockItem, StockMovement, TipoMovimento
 from app.models.user import User, UserTipo
@@ -35,4 +43,10 @@ __all__ = [
     "TipoMovimento",
     "Cart",
     "CartItem",
+    "Order",
+    "OrderItem",
+    "OrderStatus",
+    "MetodoPagamento",
+    "Payment",
+    "PaymentStatus",
 ]

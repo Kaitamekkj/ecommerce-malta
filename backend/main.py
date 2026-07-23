@@ -6,6 +6,7 @@ from app.api.cart import router as cart_router
 from app.api.catalog import router as catalog_router
 from app.api.customer import router as customer_router
 from app.api.health import router as health_router
+from app.api.order import router as order_router
 from app.api.stock import availability_router, router as stock_router
 from app.core.config import settings
 
@@ -29,3 +30,4 @@ app.include_router(customer_router, prefix="/api")
 app.include_router(stock_router, prefix="/api")
 app.include_router(availability_router, prefix="/api")
 app.include_router(cart_router, prefix="/api")
+app.include_router(order_router, prefix="/api")

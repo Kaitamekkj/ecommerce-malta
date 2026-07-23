@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import { useCart } from "../contexts/CartContext";
 import { ApiError } from "../services/api";
@@ -8,6 +8,7 @@ import { formatBRL } from "../utils/money";
 
 export default function Cart() {
   const { cart, setCart } = useCart();
+  const navigate = useNavigate();
   const [cupom, setCupom] = useState("");
   const [cep, setCep] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -167,10 +168,9 @@ export default function Cart() {
             className="btn-primary btn-block"
             disabled={cart.tem_indisponivel}
             title={
-              cart.tem_indisponivel
-                ? "Remova itens sem estoque para continuar"
-                : "Disponível na fase Checkout (M7)"
+              cart.tem_indisponivel ? "Remova itens sem estoque para continuar" : undefined
             }
+            onClick={() => navigate("/checkout")}
           >
             Finalizar compra
           </button>
