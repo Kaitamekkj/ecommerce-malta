@@ -60,6 +60,13 @@ class PaymentService:
     def get_by_ref(self, external_ref: str) -> Payment | None:
         return self.db.scalar(select(Payment).where(Payment.external_ref == external_ref))
 
+    def estornar(self, payment: Payment) -> None:
+        """Marca o pagamento como estornado. No fake não há chamada externa;
+        com o Mercado Pago real, aqui entraria a API de reembolso."""
+        if payment.status == PaymentStatus.APROVADO:
+            payment.status = PaymentStatus.ESTORNADO
+            self.db.commit()
+
     def registrar_evento(
         self, external_ref: str, novo_status: PaymentStatus
     ) -> tuple[Payment, bool]:

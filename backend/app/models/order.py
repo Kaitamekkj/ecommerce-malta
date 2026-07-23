@@ -14,9 +14,12 @@ def _utcnow() -> datetime:
 class OrderStatus(str, enum.Enum):
     AGUARDANDO_PAGAMENTO = "aguardando_pagamento"
     PAGO = "pago"
+    EM_SEPARACAO = "em_separacao"
+    ENVIADO = "enviado"
+    ENTREGUE = "entregue"
     PAGAMENTO_RECUSADO = "pagamento_recusado"
     CANCELADO = "cancelado"
-    # M8 estende: separacao, enviado, entregue, etc.
+    DEVOLVIDO = "devolvido"
 
 
 class MetodoPagamento(str, enum.Enum):
@@ -53,6 +56,8 @@ class Order(Base):
     endereco_cidade: Mapped[str] = mapped_column(String(80))
     endereco_uf: Mapped[str] = mapped_column(String(2))
 
+    codigo_rastreio: Mapped[str | None] = mapped_column(String(60), default=None)
+    transportadora: Mapped[str | None] = mapped_column(String(60), default=None)
     observacao: Mapped[str | None] = mapped_column(Text, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
     updated_at: Mapped[datetime] = mapped_column(
@@ -65,6 +70,9 @@ class Order(Base):
     )
     pagamento: Mapped["Payment"] = relationship(
         back_populates="pedido", cascade="all, delete-orphan", uselist=False
+    )
+    eventos: Mapped[list["OrderEvent"]] = relationship(
+        back_populates="pedido", cascade="all, delete-orphan", order_by="OrderEvent.id"
     )
 
 
@@ -87,12 +95,31 @@ class OrderItem(Base):
     pedido: Mapped[Order] = relationship(back_populates="itens")
 
 
+class OrderEvent(Base):
+    """Linha do tempo do pedido: um registro por mudança de status."""
+
+    __tablename__ = "pedido_eventos"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    pedido_id: Mapped[int] = mapped_column(ForeignKey("pedidos.id", ondelete="CASCADE"), index=True)
+    status: Mapped[OrderStatus] = mapped_column(
+        Enum(OrderStatus, values_callable=lambda e: [m.value for m in e])
+    )
+    nota: Mapped[str | None] = mapped_column(String(200), default=None)
+    autor_id: Mapped[int | None] = mapped_column(
+        ForeignKey("usuarios.id", ondelete="SET NULL"), default=None
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+
+    pedido: Mapped[Order] = relationship(back_populates="eventos")
+
+
 class PaymentStatus(str, enum.Enum):
     PENDENTE = "pendente"
     APROVADO = "aprovado"
     RECUSADO = "recusado"
     EXPIRADO = "expirado"
-    # M8: estornado
+    ESTORNADO = "estornado"
 
 
 class Payment(Base):

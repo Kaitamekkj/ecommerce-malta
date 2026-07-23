@@ -139,6 +139,15 @@ class CustomerService:
             )
         )
 
+    def estornar_cashback(self, user_id: int, valor_centavos: int, descricao: str) -> CashbackEntry:
+        """Reverte cashback concedido (cancelamento/devolução). Permite saldo
+        negativo — representa cashback já concedido que precisa ser retirado."""
+        entry = CashbackEntry(user_id=user_id, valor_centavos=-abs(valor_centavos), descricao=descricao)
+        self.db.add(entry)
+        self.db.commit()
+        self.db.refresh(entry)
+        return entry
+
     def add_cashback(self, user_id: int, valor_centavos: int, descricao: str) -> CashbackEntry:
         if not self.db.get(User, user_id):
             raise CustomerError("Usuário não encontrado", status_code=404)

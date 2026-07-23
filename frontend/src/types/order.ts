@@ -1,11 +1,21 @@
 export type OrderStatus =
   | "aguardando_pagamento"
   | "pago"
+  | "em_separacao"
+  | "enviado"
+  | "entregue"
   | "pagamento_recusado"
-  | "cancelado";
+  | "cancelado"
+  | "devolvido";
 
 export type MetodoPagamento = "pix" | "cartao" | "boleto";
-export type PaymentStatus = "pendente" | "aprovado" | "recusado" | "expirado";
+export type PaymentStatus = "pendente" | "aprovado" | "recusado" | "expirado" | "estornado";
+
+export interface OrderEvent {
+  status: OrderStatus;
+  nota: string | null;
+  created_at: string;
+}
 
 export interface Payment {
   id: number;
@@ -43,10 +53,13 @@ export interface Order {
   endereco_bairro: string;
   endereco_cidade: string;
   endereco_uf: string;
+  codigo_rastreio: string | null;
+  transportadora: string | null;
   created_at: string;
   pago_em: string | null;
   itens: OrderItem[];
   pagamento: Payment | null;
+  eventos: OrderEvent[];
 }
 
 export interface OrderListItem {

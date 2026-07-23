@@ -42,6 +42,14 @@ class OrderItemOut(BaseModel):
     subtotal_centavos: int
 
 
+class OrderEventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    status: OrderStatus
+    nota: str | None
+    created_at: datetime
+
+
 class OrderOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -60,10 +68,13 @@ class OrderOut(BaseModel):
     endereco_bairro: str
     endereco_cidade: str
     endereco_uf: str
+    codigo_rastreio: str | None
+    transportadora: str | None
     created_at: datetime
     pago_em: datetime | None
     itens: list[OrderItemOut]
     pagamento: PaymentOut | None
+    eventos: list[OrderEventOut]
 
 
 class OrderListItem(BaseModel):
@@ -82,3 +93,22 @@ class WebhookIn(BaseModel):
 
 class SimularIn(BaseModel):
     aprovar: bool = True
+
+
+class EnviarIn(BaseModel):
+    codigo_rastreio: str = Field(min_length=3, max_length=60)
+    transportadora: str | None = Field(default=None, max_length=60)
+
+
+class MotivoIn(BaseModel):
+    motivo: str | None = Field(default=None, max_length=200)
+
+
+class OrderAdminItem(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    status: OrderStatus
+    metodo_pagamento: MetodoPagamento
+    total_centavos: int
+    created_at: datetime

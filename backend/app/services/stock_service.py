@@ -176,6 +176,17 @@ class StockService:
                 self.liberar(item.id, usar, "Liberação de reserva", autor_id)
                 restante -= usar
 
+    def restaurar_variante(self, variante_id: int, quantidade: int, autor_id: int | None) -> None:
+        """Devolve quantidade ao estoque (cancelamento/devolução), na origem física."""
+        itens = self._itens_por_prioridade(variante_id)
+        if not itens:
+            return
+        alvo = itens[0]  # físico primeiro
+        alvo.quantidade += quantidade
+        self._record(
+            alvo, TipoMovimento.ENTRADA, quantidade, alvo.quantidade, "Estorno de pedido", autor_id
+        )
+
     def consumir_variante(self, variante_id: int, quantidade: int, autor_id: int | None) -> None:
         """Baixa definitiva do que estava reservado: reduz reservado e quantidade juntos."""
         restante = quantidade

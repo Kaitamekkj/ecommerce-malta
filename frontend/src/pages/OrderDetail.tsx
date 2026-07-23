@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Header from "../components/Header";
+import { useAuth } from "../contexts/AuthContext";
 import { ApiError } from "../services/api";
 import { METODO_LABEL, ORDER_STATUS_LABEL, orderApi } from "../services/order";
 import { formatBRL } from "../utils/money";
@@ -9,15 +10,23 @@ import type { Order } from "../types/order";
 const STATUS_CLASS: Record<string, string> = {
   aguardando_pagamento: "stock-low",
   pago: "stock-ok",
+  em_separacao: "stock-low",
+  enviado: "stock-low",
+  entregue: "stock-ok",
   pagamento_recusado: "stock-out",
   cancelado: "stock-out",
+  devolvido: "stock-out",
 };
 
 export default function OrderDetail() {
   const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
+  const [rastreio, setRastreio] = useState("");
+
+  const isStaff = user?.tipo === "admin" || user?.tipo === "funcionario";
 
   const load = () => {
     if (!id) return;
@@ -29,17 +38,19 @@ export default function OrderDetail() {
 
   useEffect(load, [id]);
 
-  const simular = async (aprovar: boolean) => {
-    if (!order) return;
+  const run = async (fn: () => Promise<Order>) => {
+    setError(null);
     setWorking(true);
     try {
-      setOrder(await orderApi.simular(order.id, aprovar));
+      setOrder(await fn());
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Erro");
     } finally {
       setWorking(false);
     }
   };
+
+  const simular = (aprovar: boolean) => order && run(() => orderApi.simular(order.id, aprovar));
 
   if (error) {
     return (
@@ -63,6 +74,8 @@ export default function OrderDetail() {
 
   const pag = order.pagamento;
   const pendente = order.status === "aguardando_pagamento";
+  const podeCancelarCliente =
+    !isStaff && (order.status === "pago" || order.status === "em_separacao");
 
   return (
     <>
@@ -80,6 +93,86 @@ export default function OrderDetail() {
         )}
         {order.status === "pagamento_recusado" && (
           <p className="form-error">O pagamento foi recusado. Você pode tentar um novo pedido.</p>
+        )}
+        {error && <p className="form-error">{error}</p>}
+
+        {order.eventos.length > 0 && (
+          <section className="checkout-block">
+            <h2>Acompanhamento</h2>
+            <ol className="timeline">
+              {order.eventos.map((ev, i) => (
+                <li key={i} className={i === order.eventos.length - 1 ? "current" : ""}>
+                  <span className="timeline-dot" />
+                  <div>
+                    <strong>{ORDER_STATUS_LABEL[ev.status]}</strong>
+                    {ev.nota && <span className="timeline-note">{ev.nota}</span>}
+                    <small>{new Date(ev.created_at).toLocaleString("pt-BR")}</small>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {order.codigo_rastreio && (
+              <p className="sku-note">
+                Rastreio: <strong>{order.codigo_rastreio}</strong>
+                {order.transportadora ? ` (${order.transportadora})` : ""}
+              </p>
+            )}
+          </section>
+        )}
+
+        {podeCancelarCliente && (
+          <button
+            className="btn-secondary"
+            disabled={working}
+            onClick={() => run(() => orderApi.cancelar(order.id))}
+          >
+            Cancelar pedido
+          </button>
+        )}
+
+        {isStaff && !["cancelado", "devolvido", "pagamento_recusado", "aguardando_pagamento"].includes(order.status) && (
+          <section className="checkout-block staff-actions">
+            <h2>Ações (equipe)</h2>
+            <div className="field-row">
+              {order.status === "pago" && (
+                <button className="btn-primary" disabled={working} onClick={() => run(() => orderApi.separar(order.id))}>
+                  Iniciar separação
+                </button>
+              )}
+              {order.status === "em_separacao" && (
+                <>
+                  <input
+                    className="rastreio-input"
+                    placeholder="Código de rastreio"
+                    value={rastreio}
+                    onChange={(e) => setRastreio(e.target.value)}
+                  />
+                  <button
+                    className="btn-primary"
+                    disabled={working || rastreio.trim().length < 3}
+                    onClick={() => run(() => orderApi.enviar(order.id, rastreio.trim(), "Correios"))}
+                  >
+                    Marcar como enviado
+                  </button>
+                </>
+              )}
+              {order.status === "enviado" && (
+                <button className="btn-primary" disabled={working} onClick={() => run(() => orderApi.entregar(order.id))}>
+                  Marcar como entregue
+                </button>
+              )}
+              {order.status === "entregue" && (
+                <button className="btn-secondary" disabled={working} onClick={() => run(() => orderApi.devolver(order.id, "Devolução"))}>
+                  Registrar devolução
+                </button>
+              )}
+              {(order.status === "pago" || order.status === "em_separacao") && (
+                <button className="btn-secondary" disabled={working} onClick={() => run(() => orderApi.cancelar(order.id))}>
+                  Cancelar
+                </button>
+              )}
+            </div>
+          </section>
         )}
 
         {pendente && pag && (

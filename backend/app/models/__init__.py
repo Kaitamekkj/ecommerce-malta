@@ -12,6 +12,7 @@ from app.models.customer import Address, CashbackEntry, Coupon, Favorite, TipoCu
 from app.models.order import (
     MetodoPagamento,
     Order,
+    OrderEvent,
     OrderItem,
     OrderStatus,
     Payment,
@@ -45,6 +46,7 @@ __all__ = [
     "CartItem",
     "Order",
     "OrderItem",
+    "OrderEvent",
     "OrderStatus",
     "MetodoPagamento",
     "Payment",

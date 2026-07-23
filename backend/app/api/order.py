@@ -2,11 +2,14 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
-from app.dependencies.auth import get_current_user
+from app.dependencies.auth import get_current_user, require_roles
 from app.models.order import PaymentStatus
-from app.models.user import User
+from app.models.user import User, UserTipo
 from app.schemas.order import (
     CheckoutIn,
+    EnviarIn,
+    MotivoIn,
+    OrderAdminItem,
     OrderListItem,
     OrderOut,
     SimularIn,
@@ -16,6 +19,8 @@ from app.services.order_service import OrderError, OrderService
 from app.services.payment_service import PaymentError, PaymentService
 
 router = APIRouter(tags=["pedidos"])
+
+staff = Depends(require_roles(UserTipo.ADMIN, UserTipo.FUNCIONARIO))
 
 
 def _catch(fn, *errors):
@@ -80,3 +85,62 @@ def simular_pagamento(
     novo = PaymentStatus.APROVADO if body.aprovar else PaymentStatus.RECUSADO
     _catch(lambda: _processar(db, order.pagamento.external_ref, novo), PaymentError)
     return OrderService(db).get_for_user(user, order_id)
+
+
+@router.post("/pedidos/{order_id}/cancelar", response_model=OrderOut)
+def cancelar_pedido(
+    order_id: int,
+    body: MotivoIn,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Cliente cancela o próprio pedido (enquanto pago / em separação)."""
+    return _catch(
+        lambda: OrderService(db).cancelar_como_cliente(user, order_id, body.motivo), OrderError
+    )
+
+
+# ---------- gestão de pedidos (staff) ----------
+
+@router.get("/admin/pedidos", response_model=list[OrderAdminItem], dependencies=[staff])
+def list_admin_pedidos(db: Session = Depends(get_db)):
+    return OrderService(db).list_all()
+
+
+@router.get("/admin/pedidos/{order_id}", response_model=OrderOut, dependencies=[staff])
+def get_admin_pedido(order_id: int, db: Session = Depends(get_db)):
+    return _catch(lambda: OrderService(db).get_full(order_id), OrderError)
+
+
+@router.post("/admin/pedidos/{order_id}/separar", response_model=OrderOut, dependencies=[staff])
+def separar(order_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return _catch(lambda: OrderService(db).separar(order_id, user.id), OrderError)
+
+
+@router.post("/admin/pedidos/{order_id}/enviar", response_model=OrderOut, dependencies=[staff])
+def enviar(
+    order_id: int, body: EnviarIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    return _catch(
+        lambda: OrderService(db).enviar(order_id, body.codigo_rastreio, body.transportadora, user.id),
+        OrderError,
+    )
+
+
+@router.post("/admin/pedidos/{order_id}/entregar", response_model=OrderOut, dependencies=[staff])
+def entregar(order_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return _catch(lambda: OrderService(db).entregar(order_id, user.id), OrderError)
+
+
+@router.post("/admin/pedidos/{order_id}/cancelar", response_model=OrderOut, dependencies=[staff])
+def admin_cancelar(
+    order_id: int, body: MotivoIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    return _catch(lambda: OrderService(db).cancelar(order_id, body.motivo, user.id), OrderError)
+
+
+@router.post("/admin/pedidos/{order_id}/devolver", response_model=OrderOut, dependencies=[staff])
+def devolver(
+    order_id: int, body: MotivoIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    return _catch(lambda: OrderService(db).devolver(order_id, body.motivo, user.id), OrderError)
