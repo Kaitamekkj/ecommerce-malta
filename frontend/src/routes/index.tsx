@@ -1,0 +1,58 @@
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+import Catalog from "../pages/Catalog";
+import Dashboard from "../pages/Dashboard";
+import Login from "../pages/Login";
+import ProductDetail from "../pages/ProductDetail";
+import Register from "../pages/Register";
+import type { ReactNode } from "react";
+
+function Protected({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) return <main className="container">Carregando...</main>;
+  if (!user) return <Navigate to="/login" replace />;
+  return <>{children}</>;
+}
+
+function AnonymousOnly({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) return <main className="container">Carregando...</main>;
+  if (user) return <Navigate to="/" replace />;
+  return <>{children}</>;
+}
+
+export default function AppRoutes() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Catalog />} />
+        <Route path="/produto/:slug" element={<ProductDetail />} />
+        <Route
+          path="/conta"
+          element={
+            <Protected>
+              <Dashboard />
+            </Protected>
+          }
+        />
+        <Route
+          path="/login"
+          element={
+            <AnonymousOnly>
+              <Login />
+            </AnonymousOnly>
+          }
+        />
+        <Route
+          path="/cadastro"
+          element={
+            <AnonymousOnly>
+              <Register />
+            </AnonymousOnly>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
