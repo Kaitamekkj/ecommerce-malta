@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import FavoriteButton from "../components/FavoriteButton";
 import Header from "../components/Header";
 import StockBadge from "../components/StockBadge";
+import { useAuth } from "../contexts/AuthContext";
+import { useCart } from "../contexts/CartContext";
+import { ApiError } from "../services/api";
 import { catalogApi } from "../services/catalog";
 import { formatBRL } from "../utils/money";
 import type { Product, Variant } from "../types/catalog";
@@ -14,10 +17,33 @@ function variantLabel(v: Variant): string {
 
 export default function ProductDetail() {
   const { slug } = useParams<{ slug: string }>();
+  const { user } = useAuth();
+  const { addItem } = useCart();
+  const navigate = useNavigate();
   const [product, setProduct] = useState<Product | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [selected, setSelected] = useState<Variant | null>(null);
   const [disponivel, setDisponivel] = useState<number | null>(null);
+  const [addMsg, setAddMsg] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+
+  const handleAdd = async () => {
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+    if (!selected) return;
+    setAddMsg(null);
+    setAdding(true);
+    try {
+      await addItem(selected.id, 1);
+      setAddMsg("Adicionado ao carrinho!");
+    } catch (err) {
+      setAddMsg(err instanceof ApiError ? err.message : "Erro ao adicionar");
+    } finally {
+      setAdding(false);
+    }
+  };
 
   useEffect(() => {
     if (!slug) return;
@@ -124,15 +150,12 @@ export default function ProductDetail() {
 
             <button
               className="btn-primary btn-block"
-              disabled
-              title={
-                disponivel === 0
-                  ? "Produto esgotado"
-                  : "Disponível na fase Carrinho (M6)"
-              }
+              disabled={disponivel === 0 || adding}
+              onClick={handleAdd}
             >
-              {disponivel === 0 ? "Esgotado" : "Adicionar ao carrinho"}
+              {disponivel === 0 ? "Esgotado" : adding ? "Adicionando..." : "Adicionar ao carrinho"}
             </button>
+            {addMsg && <p className="add-msg">{addMsg}</p>}
             <p className="sku-note">SKU: {selected?.sku}</p>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import Cart from "../pages/Cart";
 import Catalog from "../pages/Catalog";
 import Dashboard from "../pages/Dashboard";
 import Login from "../pages/Login";
@@ -27,6 +28,14 @@ export default function AppRoutes() {
       <Routes>
         <Route path="/" element={<Catalog />} />
         <Route path="/produto/:slug" element={<ProductDetail />} />
+        <Route
+          path="/carrinho"
+          element={
+            <Protected>
+              <Cart />
+            </Protected>
+          }
+        />
         <Route
           path="/conta"
           element={

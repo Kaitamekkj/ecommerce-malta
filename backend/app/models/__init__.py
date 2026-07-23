@@ -1,3 +1,4 @@
+from app.models.cart import Cart, CartItem
 from app.models.catalog import (
     Brand,
     Category,
@@ -32,4 +33,6 @@ __all__ = [
     "StockMovement",
     "OrigemEstoque",
     "TipoMovimento",
+    "Cart",
+    "CartItem",
 ]
