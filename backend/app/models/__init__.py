@@ -9,6 +9,7 @@ from app.models.catalog import (
     TipoProduto,
 )
 from app.models.customer import Address, CashbackEntry, Coupon, Favorite, TipoCupom
+from app.models.dropship import SupplierOrder, SupplierOrderStatus
 from app.models.order import (
     MetodoPagamento,
     Order,
@@ -44,6 +45,8 @@ __all__ = [
     "TipoMovimento",
     "Cart",
     "CartItem",
+    "SupplierOrder",
+    "SupplierOrderStatus",
     "Order",
     "OrderItem",
     "OrderEvent",

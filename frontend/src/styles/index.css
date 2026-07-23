@@ -1534,6 +1534,18 @@ h3 {
   border: 1px solid var(--color-border);
 }
 
+.admin-subtitle {
+  font-size: 1.1rem;
+  margin: 1.5rem 0 1rem;
+  color: var(--color-text);
+}
+
+.sync-actions {
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
 .ok {
   color: var(--color-success);
 }

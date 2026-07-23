@@ -47,6 +47,22 @@ export interface StockItem {
   abaixo_do_minimo: boolean;
 }
 
+export interface SupplierOrder {
+  id: number;
+  pedido_id: number;
+  fornecedor_id: number | null;
+  external_id: string;
+  status: string;
+  codigo_rastreio: string | null;
+  custo_centavos: number;
+  created_at: string;
+}
+
+export interface SyncResult {
+  atualizados: number;
+  mensagem: string;
+}
+
 export const adminApi = {
   dashboard: () => apiFetch<DashboardData>("/api/admin/dashboard"),
 
@@ -92,6 +108,15 @@ export const adminApi = {
   listFornecedores: () => apiFetch<Supplier[]>("/api/admin/fornecedores"),
   createFornecedor: (data: Record<string, unknown>) =>
     apiFetch<Supplier>("/api/admin/fornecedores", { method: "POST", body: JSON.stringify(data) }),
+
+  // dropshipping
+  listSupplierOrders: () => apiFetch<SupplierOrder[]>("/api/admin/dropshipping/pedidos"),
+  syncEstoque: () =>
+    apiFetch<SyncResult>("/api/admin/dropshipping/sincronizar-estoque", { method: "POST" }),
+  syncPrecos: () =>
+    apiFetch<SyncResult>("/api/admin/dropshipping/sincronizar-precos", { method: "POST" }),
+  syncRastreio: () =>
+    apiFetch<SyncResult>("/api/admin/dropshipping/sincronizar-rastreio", { method: "POST" }),
 
   listCategorias: () => apiFetch<{ id: number; nome: string; slug: string }[]>("/api/categorias"),
   listMarcas: () => apiFetch<{ id: number; nome: string; slug: string }[]>("/api/marcas"),

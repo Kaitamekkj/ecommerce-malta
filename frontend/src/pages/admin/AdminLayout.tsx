@@ -7,6 +7,7 @@ const LINKS = [
   { to: "/admin/pedidos", label: "Pedidos" },
   { to: "/admin/produtos", label: "Produtos" },
   { to: "/admin/estoque", label: "Estoque" },
+  { to: "/admin/dropshipping", label: "Dropshipping" },
   { to: "/admin/cupons", label: "Cupons" },
   { to: "/admin/fornecedores", label: "Fornecedores" },
 ];

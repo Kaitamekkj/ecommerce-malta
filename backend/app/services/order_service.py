@@ -136,6 +136,10 @@ class OrderService:
         order.pago_em = datetime.now(timezone.utc)
         self._evento(order, OrderStatus.PAGO, None, "Pagamento confirmado")
         self.db.commit()
+        # dropshipping: cria automaticamente o pedido ao fornecedor (M10)
+        from app.services.dropship_service import DropshipService
+
+        DropshipService(self.db).processar_pedido(self.get_full(order_id))
         return self.get_full(order_id)
 
     def falhar_pagamento(self, order_id: int) -> Order:
