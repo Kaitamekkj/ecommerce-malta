@@ -26,7 +26,7 @@ Baseado na especificação v1.0, com ajustes de sequenciamento para reduzir retr
 |---|---|---|---|---|---|
 | M0 | Fundações e decisões | — | — | Repo, ADRs escritos, estrutura definida | S |
 | M1 | Esqueleto rodando | FASE 1 | M0 | `docker compose up` → React ↔ FastAPI ↔ Postgres; tela de health check | M |
-| M1.5 | Deploy walking skeleton | parte FASE 11 | M1 | Esqueleto no ar na AWS; push = deploy automático | M |
+| M1.5 | CI/CD | parte FASE 11 + §17 | M1 | GitHub Actions: testes + migrations + build a cada push; imagens publicadas no GHCR em release (ver [ci-cd.md](ci-cd.md)) | M |
 | M2 | Auth e permissões | FASE 2 | M1 | Cadastro/login, JWT + refresh, guards admin/cliente/funcionário | M |
 | M3 | Catálogo | FASE 3 | M2 | CRUD com **variantes**, categorias, marcas, imagens (S3), promoções, fornecedor | L |
 | M4 | Estoque | FASE 4 | M3 | Estoque multi-origem (físico + dropship), movimentações, reservas, histórico | L |
@@ -38,6 +38,17 @@ Baseado na especificação v1.0, com ajustes de sequenciamento para reduzir retr
 | M10 | Dropshipping automático | FASE 10 | M4, M8 | Pedido automático no fornecedor, sync estoque/preço, rastreamento | XL |
 | M11 | Hardening cloud | resto FASE 11 | conforme necessidade | SQS/SNS async, Lambda, Secrets Manager, backups/DR | L |
 | M12 | App mobile | FASE 12 | API estável | React Native: navegar → carrinho → checkout → status | XL |
+
+## Status de implementação
+
+**Concluídas:** M1, M1.5, M2, M3, M4, M5, M6, M7, M8, M9, M10, M12 — plataforma
+funcional de ponta a ponta (loja web + painel admin + app mobile) sobre um único
+backend, com 85 testes e CI/CD. Pagamentos (M7) e dropshipping (M10) usam
+provedores *fake* atrás de interfaces prontas para trocar pelos reais.
+
+**Pendente:** M11 (hardening AWS — SQS/SNS, Lambda, Secrets Manager, deploy real),
+que depende de conta AWS. O `deploy.yml` já publica as imagens; falta só o passo
+de deploy no servidor.
 
 ## Caminho crítico
 

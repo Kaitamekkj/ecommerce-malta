@@ -5,6 +5,7 @@ import { useCart } from "../contexts/CartContext";
 import { ApiError } from "../services/api";
 import { cartApi } from "../services/cart";
 import { formatBRL } from "../utils/money";
+import type { Cart as CartType } from "../types/cart";
 
 export default function Cart() {
   const { cart, setCart } = useCart();
@@ -15,7 +16,7 @@ export default function Cart() {
 
   if (!cart) return null;
 
-  const run = async (fn: () => Promise<typeof cart>) => {
+  const run = async (fn: () => Promise<CartType>) => {
     setMsg(null);
     try {
       setCart(await fn());

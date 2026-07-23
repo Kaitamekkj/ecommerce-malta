@@ -1,0 +1,73 @@
+name: Deploy
+
+# Publica as imagens Docker no GitHub Container Registry (ghcr.io) a cada
+# release (tag v*). Não exige contas/segredos externos — usa o GITHUB_TOKEN.
+# O passo final de deploy no servidor (EC2/ECS) está documentado abaixo e é
+# ativado quando os segredos de infraestrutura estiverem configurados.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - image: malta-backend
+            context: ./backend
+            dockerfile: ./backend/Dockerfile
+          - image: malta-frontend
+            context: ./frontend
+            dockerfile: ./frontend/Dockerfile.prod
+    steps:
+      - uses: actions/checkout@v4
+      - name: Login no GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Metadata (tags/labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ matrix.image }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=sha
+      - name: Build e push
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  # Deploy no servidor — habilite quando tiver a infraestrutura (M11).
+  # Requer os segredos: SSH_HOST, SSH_USER, SSH_KEY (ou credenciais AWS + ECS).
+  #
+  # deploy:
+  #   needs: build-and-push
+  #   runs-on: ubuntu-latest
+  #   if: ${{ secrets.SSH_HOST != '' }}
+  #   steps:
+  #     - name: Deploy via SSH (docker compose pull + up)
+  #       uses: appleboy/ssh-action@v1
+  #       with:
+  #         host: ${{ secrets.SSH_HOST }}
+  #         username: ${{ secrets.SSH_USER }}
+  #         key: ${{ secrets.SSH_KEY }}
+  #         script: |
+  #           cd /opt/malta
+  #           docker compose pull
+  #           docker compose up -d
