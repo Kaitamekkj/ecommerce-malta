@@ -1,0 +1,46 @@
+/*
+ * Design tokens — identidade visual Malta
+ * Dark & gold premium: preto profundo, dourado glitter, néon quente.
+ * Fonte da verdade das cores da marca (ver docs/identidade-visual.md).
+ */
+
+:root {
+  /* Superfícies (preto profundo com leve tom azulado, como o fundo da logo) */
+  --color-bg: #0b0b0f;
+  --color-surface: #15151b;
+  --color-surface-2: #1e1e26;
+  --color-border: #2b2b35;
+
+  /* Dourado — cor primária da marca */
+  --color-primary: #d9a93f;
+  --color-primary-hover: #e9bc55;
+  --color-primary-active: #c1922f;
+  --color-on-primary: #17120a;
+
+  /* Néon quente do letreiro "Malta" — só para destaques/glow */
+  --color-neon: #f7e27e;
+
+  /* Texto */
+  --color-text: #f2efe6;
+  --color-text-muted: #a49e8f;
+
+  /* Feedback */
+  --color-success: #6fce8f;
+  --color-warning: #e9c35b;
+  --color-error: #e4726f;
+
+  /* Tipografia */
+  --font-brand: "Great Vibes", cursive; /* assinatura da marca, uso restrito à logo */
+  --font-heading: "Poppins", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+
+  /* Efeitos */
+  --glow-gold: 0 0 10px rgba(247, 226, 126, 0.45), 0 0 30px rgba(217, 169, 63, 0.25);
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.45);
+
+  /* Geometria */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+}
