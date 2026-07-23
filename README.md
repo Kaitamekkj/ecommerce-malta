@@ -50,12 +50,15 @@ npm run dev
 ```
 ├── backend/          # API FastAPI (Clean Architecture: api, services, repositories, models)
 ├── frontend/         # React + TypeScript (Vite)
+├── mobile/           # App React Native (Expo) — mesmo backend
 ├── database/         # Migrations, seeds, diagramas
 ├── infrastructure/   # Terraform, GitHub Actions
 ├── docs/             # Roadmap, ADRs, documentação
 ├── docker/           # Configurações Docker adicionais
 └── scripts/          # Scripts utilitários
 ```
+
+O app mobile tem instruções próprias em [mobile/README.md](mobile/README.md).
 
 ## Documentação
 

@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Malta",
+    "slug": "malta-mobile",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0b0b0f",
+    "splash": {
+      "backgroundColor": "#0b0b0f",
+      "resizeMode": "contain"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": { "supportsTablet": true },
+    "android": {
+      "adaptiveIcon": { "backgroundColor": "#0b0b0f" }
+    },
+    "web": { "bundler": "metro" }
+  }
+}
