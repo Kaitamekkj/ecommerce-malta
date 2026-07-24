@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.auth import router as auth_router
+from app.api.barcode import router as barcode_router
 from app.api.cart import router as cart_router
 from app.api.catalog import router as catalog_router
 from app.api.customer import router as customer_router
@@ -33,3 +34,4 @@ app.include_router(availability_router, prefix="/api")
 app.include_router(cart_router, prefix="/api")
 app.include_router(order_router, prefix="/api")
 app.include_router(dropship_router, prefix="/api")
+app.include_router(barcode_router, prefix="/api")

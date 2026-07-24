@@ -63,6 +63,14 @@ export interface SyncResult {
   mensagem: string;
 }
 
+export interface BarcodeLookup {
+  codigo_barras: string;
+  encontrado: boolean;
+  nome: string | null;
+  marca: string | null;
+  imagem: string | null;
+}
+
 export const adminApi = {
   dashboard: () => apiFetch<DashboardData>("/api/admin/dashboard"),
 
@@ -117,6 +125,9 @@ export const adminApi = {
     apiFetch<SyncResult>("/api/admin/dropshipping/sincronizar-precos", { method: "POST" }),
   syncRastreio: () =>
     apiFetch<SyncResult>("/api/admin/dropshipping/sincronizar-rastreio", { method: "POST" }),
+
+  buscarCodigoBarras: (codigo: string) =>
+    apiFetch<BarcodeLookup>(`/api/admin/codigo-barras/${encodeURIComponent(codigo)}`),
 
   listCategorias: () => apiFetch<{ id: number; nome: string; slug: string }[]>("/api/categorias"),
   listMarcas: () => apiFetch<{ id: number; nome: string; slug: string }[]>("/api/marcas"),

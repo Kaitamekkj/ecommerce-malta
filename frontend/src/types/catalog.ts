@@ -13,6 +13,7 @@ export interface Brand {
 export interface Variant {
   id: number;
   sku: string;
+  codigo_barras: string | null;
   atributos: Record<string, string>;
   preco_centavos: number;
   preco_promocional_centavos: number | null;

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { adminApi, type StockItem } from "../../services/admin";
 import { ApiError } from "../../services/api";
 import { formatBRL } from "../../utils/money";
@@ -7,6 +7,7 @@ import type { Product } from "../../types/catalog";
 
 export default function AdminProductDetail() {
   const { id } = useParams<{ id: string }>();
+  const location = useLocation();
   const produtoId = Number(id);
   const [product, setProduct] = useState<Product | null>(null);
   const [stockByVariant, setStockByVariant] = useState<Record<number, StockItem[]>>({});
@@ -17,6 +18,10 @@ export default function AdminProductDetail() {
   const [preco, setPreco] = useState("");
   const [atributo, setAtributo] = useState("");
   const [imgUrl, setImgUrl] = useState("");
+  // código de barras vindo do cadastro (state de navegação) ou digitado aqui
+  const [codigoBarras, setCodigoBarras] = useState(
+    (location.state as { codigoBarras?: string } | null)?.codigoBarras ?? ""
+  );
 
   const load = async () => {
     const p = await adminApi.getProduto(produtoId);
@@ -52,11 +57,18 @@ export default function AdminProductDetail() {
     run(
       () =>
         adminApi
-          .createVariante(produtoId, { sku, preco_centavos: centavos, atributos, ativo: true })
+          .createVariante(produtoId, {
+            sku,
+            preco_centavos: centavos,
+            atributos,
+            codigo_barras: codigoBarras.trim() || null,
+            ativo: true,
+          })
           .then(() => {
             setSku("");
             setPreco("");
             setAtributo("");
+            setCodigoBarras("");
           }),
       "Variante adicionada"
     );
@@ -93,6 +105,7 @@ export default function AdminProductDetail() {
             <tr>
               <th>SKU</th>
               <th>Opção</th>
+              <th>Cód. barras</th>
               <th>Preço</th>
               <th>Disponível</th>
               <th>Ações</th>
@@ -105,6 +118,7 @@ export default function AdminProductDetail() {
                 <tr key={v.id}>
                   <td>{v.sku}</td>
                   <td>{Object.values(v.atributos).join(", ") || "—"}</td>
+                  <td>{v.codigo_barras || "—"}</td>
                   <td>{formatBRL(v.preco_vigente_centavos)}</td>
                   <td>{disp}</td>
                   <td>
@@ -117,7 +131,7 @@ export default function AdminProductDetail() {
             })}
             {product.variantes.length === 0 && (
               <tr>
-                <td colSpan={5} className="empty">
+                <td colSpan={6} className="empty">
                   Nenhuma variante. Adicione abaixo.
                 </td>
               </tr>
@@ -131,6 +145,12 @@ export default function AdminProductDetail() {
             placeholder="Opção (ex. 50ml)"
             value={atributo}
             onChange={(e) => setAtributo(e.target.value)}
+          />
+          <input
+            placeholder="Código de barras"
+            value={codigoBarras}
+            onChange={(e) => setCodigoBarras(e.target.value)}
+            inputMode="numeric"
           />
           <input
             placeholder="Preço (R$)"

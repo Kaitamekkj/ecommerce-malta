@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { adminApi } from "../../services/admin";
+import { adminApi, type BarcodeLookup } from "../../services/admin";
 import { ApiError } from "../../services/api";
 
 function slugify(s: string): string {
@@ -21,12 +21,40 @@ export default function AdminProductForm() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
+  // busca por código de barras
+  const [codigoBarras, setCodigoBarras] = useState("");
+  const [buscando, setBuscando] = useState(false);
+  const [lookup, setLookup] = useState<BarcodeLookup | null>(null);
+  const [lookupMsg, setLookupMsg] = useState<string | null>(null);
+
   useEffect(() => {
     adminApi.listCategorias().then((cs) => {
       setCategorias(cs);
       if (cs[0]) setCategoriaId(cs[0].id);
     });
   }, []);
+
+  const buscarCodigo = async () => {
+    const cod = codigoBarras.trim();
+    if (!cod) return;
+    setBuscando(true);
+    setLookupMsg(null);
+    setLookup(null);
+    try {
+      const res = await adminApi.buscarCodigoBarras(cod);
+      if (res.encontrado) {
+        setLookup(res);
+        if (res.nome) setNome(res.nome);
+        setLookupMsg(null);
+      } else {
+        setLookupMsg("Produto não encontrado para este código — preencha os dados manualmente.");
+      }
+    } catch (err) {
+      setLookupMsg(err instanceof ApiError ? err.message : "Erro ao consultar o código.");
+    } finally {
+      setBuscando(false);
+    }
+  };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -45,7 +73,10 @@ export default function AdminProductForm() {
         tipo_produto: "fisico",
         ativo: true,
       });
-      navigate(`/admin/produtos/${prod.id}`);
+      // leva o código de barras para pré-preencher a primeira variante
+      navigate(`/admin/produtos/${prod.id}`, {
+        state: { codigoBarras: codigoBarras.trim() || undefined },
+      });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Erro ao criar produto");
     } finally {
@@ -56,6 +87,47 @@ export default function AdminProductForm() {
   return (
     <>
       <h1 className="admin-title">Novo produto</h1>
+
+      <section className="admin-panel barcode-panel">
+        <h2>Buscar por código de barras</h2>
+        <p className="sku-note">
+          Informe o código de barras (EAN/UPC) para preencher o produto automaticamente via
+          Open Beauty/Food Facts.
+        </p>
+        <div className="inline-form">
+          <input
+            placeholder="Ex.: 3017620422003"
+            value={codigoBarras}
+            onChange={(e) => setCodigoBarras(e.target.value)}
+            inputMode="numeric"
+          />
+          <button
+            className="btn-secondary"
+            type="button"
+            onClick={buscarCodigo}
+            disabled={buscando || !codigoBarras.trim()}
+          >
+            {buscando ? "Buscando..." : "Buscar"}
+          </button>
+        </div>
+        {lookupMsg && <p className="form-error barcode-msg">{lookupMsg}</p>}
+        {lookup?.encontrado && (
+          <div className="barcode-result">
+            {lookup.imagem ? (
+              <img src={lookup.imagem} alt={lookup.nome ?? ""} />
+            ) : (
+              <div className="barcode-noimg">sem imagem</div>
+            )}
+            <div>
+              <span className="barcode-ok">✓ Produto encontrado</span>
+              <strong>{lookup.nome}</strong>
+              {lookup.marca && <span className="barcode-brand">{lookup.marca}</span>}
+              <span className="sku-note">Confirme os dados abaixo e ajuste se necessário.</span>
+            </div>
+          </div>
+        )}
+      </section>
+
       <form className="stack admin-form" onSubmit={submit}>
         {error && <p className="form-error">{error}</p>}
         <label className="field">
