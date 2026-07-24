@@ -8,6 +8,7 @@ import Login from "../pages/Login";
 import OrderDetail from "../pages/OrderDetail";
 import ProductDetail from "../pages/ProductDetail";
 import Register from "../pages/Register";
+import AdminCategories from "../pages/admin/AdminCategories";
 import AdminCoupons from "../pages/admin/AdminCoupons";
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import AdminDropshipping from "../pages/admin/AdminDropshipping";
@@ -109,6 +110,7 @@ export default function AppRoutes() {
           <Route path="produtos" element={<AdminProducts />} />
           <Route path="produtos/novo" element={<AdminProductForm />} />
           <Route path="produtos/:id" element={<AdminProductDetail />} />
+          <Route path="categorias" element={<AdminCategories />} />
           <Route path="estoque" element={<AdminStock />} />
           <Route path="dropshipping" element={<AdminDropshipping />} />
           <Route path="cupons" element={<AdminCoupons />} />
