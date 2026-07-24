@@ -83,7 +83,7 @@ def seed_catalog() -> None:
                 ),
                 ProductImage(
                     produto_id=p1.id,
-                    url="https://picsum.photos/seed/malta-perfume1/600/600",
+                    url="https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=800&q=80&auto=format&fit=crop",
                     alt="Frasco de perfume dourado",
                 ),
             ]
@@ -125,7 +125,7 @@ def seed_catalog() -> None:
                 ),
                 ProductImage(
                     produto_id=p2.id,
-                    url="https://picsum.photos/seed/malta-batom/600/600",
+                    url="https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=800&q=80&auto=format&fit=crop",
                     alt="Batom matte",
                 ),
             ]
@@ -159,7 +159,7 @@ def seed_catalog() -> None:
                 ),
                 ProductImage(
                     produto_id=p3.id,
-                    url="https://picsum.photos/seed/malta-oculos/600/600",
+                    url="https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=800&q=80&auto=format&fit=crop",
                     alt="Óculos de sol dourado",
                 ),
             ]
@@ -183,7 +183,7 @@ def seed_catalog() -> None:
                 ),
                 ProductImage(
                     produto_id=p4.id,
-                    url="https://picsum.photos/seed/malta-paleta/600/600",
+                    url="https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=800&q=80&auto=format&fit=crop",
                     alt="Paleta de sombras douradas",
                 ),
             ]
