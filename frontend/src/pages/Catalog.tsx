@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import BenefitsBar from "../components/BenefitsBar";
+import FeaturedCarousel from "../components/FeaturedCarousel";
 import Footer from "../components/Footer";
 import Header from "../components/Header";
 import HeroCarousel from "../components/HeroCarousel";
 import ProductCard from "../components/ProductCard";
+import PromoBanner from "../components/PromoBanner";
 import { catalogApi } from "../services/catalog";
 import type { Category, ProductListResponse } from "../types/catalog";
 
@@ -47,7 +50,7 @@ export default function Catalog() {
   const tituloSecao = useMemo(() => {
     if (query) return `Resultados para "${query}"`;
     if (categoria) return categorias.find((c) => c.slug === categoria)?.nome ?? "Produtos";
-    return "Destaques";
+    return "Todos os produtos";
   }, [query, categoria, categorias]);
 
   const mostrarVitrine = !categoria && !query;
@@ -57,6 +60,7 @@ export default function Catalog() {
       <Header />
 
       {mostrarVitrine && <HeroCarousel />}
+      {mostrarVitrine && <BenefitsBar />}
 
       <main className="page storefront">
         {mostrarVitrine && categorias.length > 0 && (
@@ -72,6 +76,12 @@ export default function Catalog() {
             </div>
           </section>
         )}
+
+        {mostrarVitrine && data && (
+          <FeaturedCarousel titulo="Novidades" produtos={data.items} />
+        )}
+
+        {mostrarVitrine && <PromoBanner />}
 
         <section className="products-section">
           <div className="section-head">
